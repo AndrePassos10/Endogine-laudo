@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>ENDOGINE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--red:#6b1a1a;--red2:#9b4444;--bg:#f2ece6;--border:#e0d8d0;}
+body{font-family:Georgia,serif;background:var(--bg);min-height:100vh;padding-bottom:50px;}
+
+.hdr{background:var(--red);color:#fff;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99;box-shadow:0 2px 10px rgba(107,26,26,.4);}
+.hdr h1{font-size:20px;letter-spacing:1px;}
+.hdr p{font-size:9px;opacity:.6;letter-spacing:2px;text-transform:uppercase;margin-top:1px;}
+.hdr-right{text-align:right;font-size:9px;opacity:.65;line-height:1.7;}
+
+.main{padding:14px;max-width:580px;margin:0 auto;}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 14px rgba(0,0,0,.07);margin-bottom:14px;}
+.card h2{font-size:17px;margin-bottom:16px;color:#111;}
+.card h3{font-size:14px;margin-bottom:12px;color:#444;font-weight:600;}
+
+/* MÉDICO SELECT */
+.medico-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.medico-btn{padding:14px 10px;border-radius:11px;border:2px solid var(--border);background:#fff;
+  font-family:Georgia,serif;cursor:pointer;text-align:center;transition:all .2s;}
+.medico-btn .nome{font-size:13px;font-weight:700;color:#111;display:block;margin-bottom:3px;}
+.medico-btn .crm{font-size:10px;color:#888;display:block;}
+.medico-btn.sel{border-color:var(--red);background:#fdf5f5;}
+.medico-btn.outro-btn{border-style:dashed;color:#888;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;}
+
+/* TIPO SELECT */
+.tipo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.tipo-btn{padding:16px 10px;border-radius:11px;border:2px solid var(--border);background:#fff;
+  font-family:Georgia,serif;cursor:pointer;text-align:center;transition:all .2s;}
+.tipo-btn .icon{font-size:26px;display:block;margin-bottom:6px;}
+.tipo-btn .label{font-size:13px;font-weight:700;color:#111;}
+.tipo-btn.sel{border-color:var(--red);background:#fdf5f5;}
+
+/* HISTO TIPO */
+.htipo-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px;}
+.htipo-btn{padding:12px 14px;border-radius:10px;border:2px solid var(--border);background:#fff;
+  font-family:Georgia,serif;cursor:pointer;text-align:left;transition:all .2s;font-size:13px;color:#444;}
+.htipo-btn.sel{border-color:var(--red);background:#fdf5f5;color:var(--red);font-weight:700;}
+
+/* TOGGLE NORMAL/ALTERAÇÃO */
+.toggle-row{display:flex;gap:8px;margin-bottom:8px;}
+.tgl{flex:1;padding:10px;border-radius:9px;border:1.5px solid var(--border);background:#fff;
+  font-family:Georgia,serif;font-size:13px;cursor:pointer;text-align:center;transition:all .2s;}
+.tgl.sel-n{border-color:#27ae60;background:#f0fff4;color:#1a6b3a;font-weight:700;}
+.tgl.sel-a{border-color:var(--red);background:#fdf5f5;color:var(--red);font-weight:700;}
+
+/* ENDO SELECT */
+.endo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.endo-btn{padding:10px 8px;border-radius:9px;border:1.5px solid var(--border);background:#fff;
+  font-family:Georgia,serif;font-size:12px;cursor:pointer;text-align:center;transition:all .2s;color:#555;}
+.endo-btn.sel{border-color:var(--red);background:#fdf5f5;color:var(--red);font-weight:700;}
+
+/* PROC SELECT */
+.proc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.proc-btn{padding:10px 8px;border-radius:9px;border:1.5px solid var(--border);background:#fff;
+  font-family:Georgia,serif;font-size:12px;cursor:pointer;text-align:center;transition:all .2s;color:#555;}
+.proc-btn.sel{border-color:var(--red);background:#fdf5f5;color:var(--red);font-weight:700;}
+
+/* FOTOS */
+.fotos-num{display:flex;gap:8px;margin-bottom:12px;}
+.fnum-btn{flex:1;padding:10px;border-radius:9px;border:1.5px solid var(--border);background:#fff;
+  font-family:Georgia,serif;font-size:13px;cursor:pointer;text-align:center;transition:all .2s;}
+.fnum-btn.sel{border-color:var(--red);background:#fdf5f5;color:var(--red);font-weight:700;}
+.foto-slot{border:2px dashed #ccc;border-radius:12px;padding:16px;text-align:center;cursor:pointer;margin-bottom:10px;background:#fdfaf8;transition:all .2s;}
+.foto-slot.has{border-color:var(--red2);background:#fdf5f5;}
+.foto-slot img{max-height:130px;width:100%;object-fit:contain;border-radius:6px;}
+.foto-slot .ph{color:#bbb;font-size:13px;}
+.foto-slot .ph span{font-size:26px;display:block;margin-bottom:4px;}
+
+/* FORM */
+.f{display:flex;flex-direction:column;margin-bottom:11px;}
+.f label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#888;margin-bottom:4px;}
+.f input,.f textarea{border:1.5px solid var(--border);border-radius:9px;padding:11px 13px;
+  font-size:16px;font-family:Georgia,serif;color:#111;background:#fff;outline:none;width:100%;
+  -webkit-appearance:none;transition:border-color .2s;}
+.f input:focus,.f textarea:focus{border-color:var(--red);}
+.f textarea{resize:none;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* BUTTONS */
+.btn{padding:14px;border-radius:11px;font-size:15px;font-weight:700;font-family:Georgia,serif;
+  cursor:pointer;border:none;transition:all .15s;width:100%;margin-bottom:10px;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:var(--red);color:#fff;}
+.btn-p:disabled{opacity:.4;}
+.btn-email{background:#1a4a7a;color:#fff;}
+.btn-s{background:#fff;color:#555;border:1.5px solid #ddd;}
+.brow{display:flex;gap:10px;}
+.brow .btn-s{width:auto;padding:14px 18px;flex-shrink:0;margin-bottom:0;}
+.brow .btn-p{margin-bottom:0;}
+
+/* STATUS */
+.stbox{text-align:center;padding:13px;font-size:14px;border-radius:11px;margin-bottom:12px;display:none;line-height:1.7;}
+.stbox.loading{background:#fffbf0;border:1px solid #f0e090;color:#554;}
+.stbox.err{background:#fff5f5;border:1px solid #fcc;color:#900;}
+.stbox.ok{background:#f5fff8;border:1px solid #9de;color:#060;}
+
+.divider{height:1px;background:#f0e8e0;margin:14px 0;}
+.hidden{display:none!important;}
+.sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:8px;display:block;}
+@media(max-width:400px){.medico-grid,.tipo-grid,.endo-grid,.proc-list,.g2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><h1>ENDOGINE</h1><p>Gerador de Laudos</p></div>
+  <div class="hdr-right" id="hdr-medico">Selecione o médico</div>
+</div>
+
+<div class="main">
+
+  <!-- ══ TELA 1: MÉDICO ══ -->
+  <div id="tela-medico">
+    <div class="card">
+      <h2>Quem está realizando?</h2>
+      <div class="medico-grid">
+        <div class="medico-btn" id="mb-andre" onclick="selecionarMedico('andre')">
+          <span class="nome">Dr. André Caldas Passos</span>
+          <span class="crm">Ginecologista · CRM 52-92282-0</span>
+        </div>
+        <div class="medico-btn" id="mb-gilcemar" onclick="selecionarMedico('gilcemar')">
+          <span class="nome">Dr. Gilcemar José Passos</span>
+          <span class="crm">Ginecologista · CRM 52-41635-1</span>
+        </div>
+      </div>
+      <div class="medico-btn outro-btn" onclick="toggleOutroMedico()">
+        <span>➕</span><span>Outro médico</span>
+      </div>
+      <div id="outro-medico-fields" class="hidden" style="margin-top:12px;">
+        <div class="f"><label>Nome completo</label><input id="outro-nome" placeholder="Dr. Nome Sobrenome"/></div>
+        <div class="g2">
+          <div class="f"><label>Especialidade</label><input id="outro-espec" placeholder="Ginecologista"/></div>
+          <div class="f"><label>CRM</label><input id="outro-crm" placeholder="52-00000-0"/></div>
+        </div>
+        <button class="btn btn-p" onclick="selecionarMedico('outro')">Confirmar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TELA 2: TIPO ══ -->
+  <div id="tela-tipo" class="hidden">
+    <div class="card">
+      <h2>Qual procedimento?</h2>
+      <div class="tipo-grid">
+        <div class="tipo-btn" onclick="selecionarTipo('histo')">
+          <span class="icon">🔭</span>
+          <span class="label">Histeroscopia</span>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo('laparo')">
+          <span class="icon">🎥</span>
+          <span class="label">Laparoscopia</span>
+        </div>
+      </div>
+      <button class="btn btn-s" onclick="voltarMedico()">← Voltar</button>
+    </div>
+  </div>
+
+  <!-- ══ TELA 3A: HISTEROSCOPIA ══ -->
+  <div id="tela-histo" class="hidden">
+
+    <div class="card">
+      <h2>🔭 Histeroscopia</h2>
+
+      <!-- Dados -->
+      <span class="sec-label">Dados da Paciente</span>
+      <div class="f"><label>Nome completo</label><input id="h-nome" type="text" autocomplete="off"/></div>
+      <div class="g2">
+        <div class="f"><label>Idade</label><input id="h-idade" type="number" placeholder="34"/></div>
+        <div class="f"><label>Data do Procedimento</label><input id="h-data" type="date"/></div>
+      </div>
+      <div class="f"><label>DUM</label><input id="h-dum" placeholder="Ex: 01/04/2026 ou amenorreia"/></div>
+      <div class="f"><label>Medicamentos em uso</label><input id="h-med" placeholder="Ex: Nactali — ou deixe em branco"/></div>
+      <div class="f"><label>Indicação do exame</label><input id="h-ind" placeholder="Ex: Sangramento uterino anormal"/></div>
+
+      <div class="divider"></div>
+
+      <!-- Tipo histeroscopia -->
+      <span class="sec-label">Tipo de Histeroscopia</span>
+      <div class="htipo-grid">
+        <div class="htipo-btn sel" id="ht-amb" onclick="setHistoTipo('ambulatorial')">🏥 Ambulatorial — consultório, sem sedação, ótica 2,9mm</div>
+        <div class="htipo-btn" id="ht-cir29" onclick="setHistoTipo('cirurgica29')">🏨 Cirúrgica — centro cirúrgico, anestesia geral, ótica 2,9mm</div>
+        <div class="htipo-btn" id="ht-cir40" onclick="setHistoTipo('cirurgica40')">🏨 Cirúrgica com dilatação — anestesia geral, ótica 4,0mm</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Canal cervical -->
+      <span class="sec-label">Canal Cervical</span>
+      <div class="toggle-row">
+        <div class="tgl sel-n" id="canal-n" onclick="setToggle('canal','normal')">✅ Normal</div>
+        <div class="tgl" id="canal-a" onclick="setToggle('canal','alteracao')">⚠️ Com alteração</div>
+      </div>
+      <div id="canal-desc" class="hidden">
+        <div class="f"><label>Descreva a alteração</label><input id="h-canal-desc" placeholder="Ex: pólipo cervical em lábio anterior"/></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Cavidade + Endométrio -->
+      <span class="sec-label">Cavidade Uterina + Endométrio</span>
+      <div class="f"><label>Padrão do Endométrio</label></div>
+      <div class="endo-grid">
+        <div class="endo-btn" id="endo-prol" onclick="setEndo('proliferativo')">Proliferativo</div>
+        <div class="endo-btn sel" id="endo-sec" onclick="setEndo('secretor')">Secretor</div>
+        <div class="endo-btn" id="endo-med" onclick="setEndo('medicamentoso')">Sob efeito medicamentoso</div>
+        <div class="endo-btn" id="endo-atr" onclick="setEndo('atrofico')">Hipotrófico / Atrófico</div>
+      </div>
+      <div class="toggle-row" style="margin-top:8px;">
+        <div class="tgl sel-n" id="cav-n" onclick="setToggle('cav','normal')">✅ Sem alterações</div>
+        <div class="tgl" id="cav-a" onclick="setToggle('cav','alteracao')">⚠️ Com alteração</div>
+      </div>
+      <div id="cav-desc" class="hidden">
+        <div class="f"><label>Descreva o achado</label><textarea id="h-cav-desc" rows="3" placeholder="Ex: dois pólipos endometriais medindo 0,5cm em parede posterior e 0,8cm em região fúndica"></textarea></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Óstios -->
+      <span class="sec-label">Óstios Tubários</span>
+      <div class="toggle-row">
+        <div class="tgl sel-n" id="ostios-n" onclick="setToggle('ostios','normal')">✅ Normal</div>
+        <div class="tgl" id="ostios-a" onclick="setToggle('ostios','alteracao')">⚠️ Com alteração</div>
+      </div>
+      <div id="ostios-desc" class="hidden">
+        <div class="f"><label>Descreva a alteração</label><input id="h-ostios-desc" placeholder="Ex: óstio esquerdo não visualizado"/></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Procedimento -->
+      <span class="sec-label">Procedimento Realizado</span>
+      <div class="proc-list">
+        <div class="proc-btn sel" id="proc-diag" onclick="setProc('diagnostica')">Só diagnóstica</div>
+        <div class="proc-btn" id="proc-poli" onclick="setProc('polipectomia')">Polipectomia</div>
+        <div class="proc-btn" id="proc-mio" onclick="setProc('miomectomia')">Miomectomia</div>
+        <div class="proc-btn" id="proc-lise" onclick="setProc('lise')">Lise de sinéquias</div>
+        <div class="proc-btn" id="proc-sep" onclick="setProc('septo')">Ressecção de septo</div>
+        <div class="proc-btn" id="proc-bio" onclick="setProc('biopsia')">Biópsia endometrial</div>
+        <div class="proc-btn" id="proc-asp" onclick="setProc('aspiracao')">Aspiração intrauterina</div>
+        <div class="proc-btn" id="proc-idiu" onclick="setProc('implante_diu')">Implante de DIU</div>
+        <div class="proc-btn" id="proc-rdiu" onclick="setProc('retirada_diu')">Retirada de DIU</div>
+        <div class="proc-btn" id="proc-out" onclick="setProc('outro')">✏️ Outro</div>
+      </div>
+      <div id="proc-livre-wrap" class="hidden">
+        <div class="f"><label>Descreva o procedimento</label><textarea id="h-proc-livre" rows="3" placeholder="Descreva o procedimento realizado..."></textarea></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Fotos -->
+      <span class="sec-label">Páginas de Imagem</span>
+      <div class="fotos-num" id="histo-fnum">
+        <div class="fnum-btn sel" onclick="setFotos('histo',1)">1 foto</div>
+        <div class="fnum-btn" onclick="setFotos('histo',2)">2 fotos</div>
+      </div>
+      <div id="histo-fotos"></div>
+
+      <div class="divider"></div>
+      <div class="brow">
+        <button class="btn btn-s" onclick="voltarTipo()">←</button>
+        <button class="btn btn-p" onclick="irGerar('histo')">Revisar e Gerar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TELA 3B: LAPAROSCOPIA ══ -->
+  <div id="tela-laparo" class="hidden">
+    <div class="card">
+      <h2>🎥 Laparoscopia</h2>
+
+      <span class="sec-label">Dados da Paciente</span>
+      <div class="f"><label>Nome completo</label><input id="l-nome" type="text" autocomplete="off"/></div>
+      <div class="g2">
+        <div class="f"><label>Idade</label><input id="l-idade" type="number" placeholder="34"/></div>
+        <div class="f"><label>Data do Procedimento</label><input id="l-data" type="date"/></div>
+      </div>
+      <div class="f"><label>Medicamentos em uso</label><input id="l-med" placeholder="Ex: Nactali — ou deixe em branco"/></div>
+      <div class="f"><label>Indicação</label><input id="l-ind" placeholder="Ex: Endometriose"/></div>
+      <div class="f"><label>Procedimento cirúrgico</label><input id="l-proc" placeholder="Ex: Ooforoplastia direita"/></div>
+
+      <div class="divider"></div>
+
+      <span class="sec-label">Descrição Cirúrgica</span>
+      <div class="f">
+        <label>Cole aqui o texto organizado</label>
+        <textarea id="l-desc" rows="8" placeholder="Cole aqui a descrição cirúrgica que organizamos no chat..."></textarea>
+      </div>
+
+      <div class="divider"></div>
+
+      <span class="sec-label">Páginas de Imagem</span>
+      <div class="fotos-num" id="laparo-fnum">
+        <div class="fnum-btn sel" onclick="setFotos('laparo',1)">1 foto</div>
+        <div class="fnum-btn" onclick="setFotos('laparo',2)">2 fotos</div>
+        <div class="fnum-btn" onclick="setFotos('laparo',3)">3 fotos</div>
+      </div>
+      <div id="laparo-fotos"></div>
+
+      <div class="divider"></div>
+      <div class="brow">
+        <button class="btn btn-s" onclick="voltarTipo()">←</button>
+        <button class="btn btn-p" onclick="irGerar('laparo')">Revisar e Gerar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TELA 4: GERAR ══ -->
+  <div id="tela-gerar" class="hidden">
+    <div class="card">
+      <h2>✅ Pronto para gerar</h2>
+      <div id="resumo" style="font-size:13px;line-height:2.1;"></div>
+    </div>
+    <div class="card">
+      <div class="f"><label>Email da paciente (opcional)</label><input id="email-pac" type="email" placeholder="paciente@email.com"/></div>
+      <div class="stbox" id="stbox"></div>
+      <button class="btn btn-p" id="btn-pdf" onclick="gerarPDF()">⬇ Baixar PDF</button>
+      <button class="btn btn-email" id="btn-email" onclick="enviarEmail()">✉️ Gerar e Enviar por Email</button>
+      <button class="btn btn-s" onclick="voltarForm()">← Voltar e editar</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── STATE ──
+let medico = {nome:'', espec:'', crm:''};
+let tipoAtual = '';
+let histoTipo = 'ambulatorial';
+let endoPadrao = 'secretor';
+let procAtual = 'diagnostica';
+let canalAlteracao = false, cavAlteracao = false, ostiosAlteracao = false;
+let fotosHisto = 1, fotosLaparo = 1;
+let fotosData = {};
+
+// Set today
+document.getElementById('h-data').value = new Date().toISOString().split('T')[0];
+document.getElementById('l-data').value = new Date().toISOString().split('T')[0];
+
+// ── MÉDICO ──
+function selecionarMedico(id) {
+  if (id === 'andre')   { medico = {nome:'Dr. André Caldas Passos',   espec:'Ginecologista', crm:'CRM 52-92282-0'}; }
+  if (id === 'gilcemar'){ medico = {nome:'Dr. Gilcemar José Passos',  espec:'Ginecologista', crm:'CRM 52-41635-1'}; }
+  if (id === 'outro') {
+    const n = document.getElementById('outro-nome').value.trim();
+    const e = document.getElementById('outro-espec').value.trim();
+    const c = document.getElementById('outro-crm').value.trim();
+    if (!n || !c) { alert('Preencha nome e CRM.'); return; }
+    medico = {nome: n, espec: e || 'Médico', crm: 'CRM '+c};
+  }
+  ['mb-andre','mb-gilcemar'].forEach(id => document.getElementById(id)?.classList.remove('sel'));
+  if (id !== 'outro') document.getElementById('mb-'+id)?.classList.add('sel');
+  document.getElementById('hdr-medico').textContent = medico.nome.replace('Dr. ','Dr. ');
+  show('tela-tipo'); hide('tela-medico');
+}
+
+function toggleOutroMedico() {
+  document.getElementById('outro-medico-fields').classList.toggle('hidden');
+}
+
+function voltarMedico() { show('tela-medico'); hide('tela-tipo'); }
+
+// ── TIPO ──
+function selecionarTipo(tipo) {
+  tipoAtual = tipo;
+  hide('tela-tipo');
+  if (tipo === 'histo') { show('tela-histo'); buildFotoSlots('histo', fotosHisto); }
+  else                  { show('tela-laparo'); buildFotoSlots('laparo', fotosLaparo); }
+}
+function voltarTipo() {
+  hide('tela-histo'); hide('tela-laparo');
+  show('tela-tipo');
+}
+
+// ── HISTO TIPO ──
+function setHistoTipo(t) {
+  histoTipo = t;
+  ['amb','cir29','cir40'].forEach(k => document.getElementById('ht-'+k)?.classList.remove('sel'));
+  const map = {ambulatorial:'amb', cirurgica29:'cir29', cirurgica40:'cir40'};
+  document.getElementById('ht-'+map[t])?.classList.add('sel');
+}
+
+// ── TOGGLES ──
+function setToggle(field, val) {
+  const isAlt = val === 'alteracao';
+  if (field === 'canal')  { canalAlteracao  = isAlt; }
+  if (field === 'cav')    { cavAlteracao    = isAlt; }
+  if (field === 'ostios') { ostiosAlteracao = isAlt; }
+  document.getElementById(field+'-n').className = 'tgl ' + (!isAlt ? 'sel-n' : '');
+  document.getElementById(field+'-a').className = 'tgl ' + (isAlt  ? 'sel-a' : '');
+  const desc = document.getElementById(field+'-desc');
+  if (desc) desc.classList.toggle('hidden', !isAlt);
+}
+
+// ── ENDOMÉTRIO ──
+function setEndo(p) {
+  endoPadrao = p;
+  ['prol','sec','med','atr'].forEach(k => document.getElementById('endo-'+k)?.classList.remove('sel'));
+  const map = {proliferativo:'prol', secretor:'sec', medicamentoso:'med', atrofico:'atr'};
+  document.getElementById('endo-'+map[p])?.classList.add('sel');
+}
+
+// ── PROCEDIMENTO ──
+function setProc(p) {
+  procAtual = p;
+  ['diag','poli','mio','lise','sep','bio','asp','idiu','rdiu','out'].forEach(k =>
+    document.getElementById('proc-'+k)?.classList.remove('sel'));
+  const map = {diagnostica:'diag',polipectomia:'poli',miomectomia:'mio',lise:'lise',
+    septo:'sep',biopsia:'bio',aspiracao:'asp',implante_diu:'idiu',retirada_diu:'rdiu',outro:'out'};
+  document.getElementById('proc-'+map[p])?.classList.add('sel');
+  document.getElementById('proc-livre-wrap').classList.toggle('hidden', p !== 'outro');
+}
+
+// ── FOTOS ──
+function setFotos(tipo, n) {
+  if (tipo === 'histo') fotosHisto = n;
+  else fotosLaparo = n;
+  const wrap = document.getElementById(tipo+'-fnum');
+  wrap.querySelectorAll('.fnum-btn').forEach((btn,i) => btn.classList.toggle('sel', i+1 === n));
+  buildFotoSlots(tipo, n);
+}
+
+function buildFotoSlots(tipo, n) {
+  const wrap = document.getElementById(tipo+'-fotos');
+  wrap.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'foto-slot' + (fotosData[tipo+i] ? ' has' : '');
+    slot.id = 'slot-'+tipo+'-'+i;
+    slot.onclick = () => document.getElementById('finput-'+tipo+'-'+i).click();
+    slot.innerHTML = fotosData[tipo+i]
+      ? `<img src="${fotosData[tipo+i]}"/>`
+      : `<div class="ph"><span>📷</span>Foto ${n > 1 ? i+1 : ''} — toque para carregar</div>`;
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'hidden';
+    inp.id = 'finput-'+tipo+'-'+i;
+    inp.onchange = (e) => loadFoto(e, tipo, i);
+    wrap.appendChild(slot);
+    wrap.appendChild(inp);
+  }
+}
+
+function loadFoto(e, tipo, idx) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    fotosData[tipo+idx] = ev.target.result;
+    buildFotoSlots(tipo, tipo === 'histo' ? fotosHisto : fotosLaparo);
+  };
+  r.readAsDataURL(f);
+}
+
+// ── IR GERAR ──
+const ENDO_LABEL = {proliferativo:'Proliferativo',secretor:'Secretor',medicamentoso:'Sob efeito medicamentoso',atrofico:'Hipotrófico / Atrófico'};
+const PROC_LABEL = {diagnostica:'Só diagnóstica',polipectomia:'Polipectomia',miomectomia:'Miomectomia',
+  lise:'Lise de sinéquias',septo:'Ressecção de septo',biopsia:'Biópsia endometrial',
+  aspiracao:'Aspiração intrauterina',implante_diu:'Implante de DIU',retirada_diu:'Retirada de DIU',outro:'Outro'};
+const HTIPO_LABEL = {ambulatorial:'Ambulatorial (sem sedação)',cirurgica29:'Cirúrgica — ótica 2,9mm',cirurgica40:'Cirúrgica com dilatação — ótica 4,0mm'};
+function fmtDate(v){if(!v)return'';if(v.includes('/'))return v;const[y,m,d]=v.split('-');return`${d}/${m}/${y}`;}
+
+function irGerar(tipo) {
+  const nome = tipo==='histo' ? document.getElementById('h-nome').value.trim() : document.getElementById('l-nome').value.trim();
+  if (!nome) { alert('Informe o nome da paciente.'); return; }
+  let html = '';
+  if (tipo === 'histo') {
+    html = `
+      <div><b>Médico:</b> ${medico.nome}</div>
+      <div><b>Paciente:</b> ${nome}, ${document.getElementById('h-idade').value} anos</div>
+      <div><b>Data:</b> ${fmtDate(document.getElementById('h-data').value)}</div>
+      <div><b>Indicação:</b> ${document.getElementById('h-ind').value||'—'}</div>
+      <div><b>Tipo:</b> ${HTIPO_LABEL[histoTipo]}</div>
+      <div><b>Endométrio:</b> ${ENDO_LABEL[endoPadrao]}</div>
+      <div><b>Cavidade:</b> ${cavAlteracao ? 'Com alteração' : 'Normal'}</div>
+      <div><b>Procedimento:</b> ${PROC_LABEL[procAtual]}</div>
+      <div><b>Fotos:</b> ${fotosHisto} página(s)</div>`;
+  } else {
+    html = `
+      <div><b>Médico:</b> ${medico.nome}</div>
+      <div><b>Paciente:</b> ${nome}, ${document.getElementById('l-idade').value} anos</div>
+      <div><b>Data:</b> ${fmtDate(document.getElementById('l-data').value)}</div>
+      <div><b>Indicação:</b> ${document.getElementById('l-ind').value||'—'}</div>
+      <div><b>Procedimento:</b> ${document.getElementById('l-proc').value||'—'}</div>
+      <div><b>Fotos:</b> ${fotosLaparo} página(s)</div>`;
+  }
+  document.getElementById('resumo').innerHTML = html;
+  hide('tela-histo'); hide('tela-laparo');
+  show('tela-gerar');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function voltarForm() {
+  hide('tela-gerar');
+  if (tipoAtual==='histo') show('tela-histo');
+  else show('tela-laparo');
+}
+
+// ── GERAR PDF ──
+function setStatus(tipo, msg) {
+  const b = document.getElementById('stbox');
+  b.style.display='block'; b.className='stbox '+tipo; b.innerHTML=msg;
+}
+
+function getPayload() {
+  const n = fotosHisto;
+  const nl = fotosLaparo;
+  if (tipoAtual==='histo') {
+    const fotos = Array.from({length:n},(_,i)=>fotosData['histo'+i]||'');
+    return {
+      tipo:'histo', medicoNome:medico.nome, medicoCRM:medico.crm, medicoEspec:medico.espec,
+      nome:document.getElementById('h-nome').value.trim(),
+      idade:document.getElementById('h-idade').value,
+      data:document.getElementById('h-data').value,
+      dum:document.getElementById('h-dum').value,
+      medicacao:document.getElementById('h-med').value,
+      indicacao:document.getElementById('h-ind').value,
+      histoTipo, endometrioPadrao:endoPadrao,
+      canalAlteracao, canalDescricao:document.getElementById('h-canal-desc').value,
+      cavAlteracao, cavDescricao:document.getElementById('h-cav-desc').value,
+      ostiosAlteracao, ostiosDescricao:document.getElementById('h-ostios-desc').value,
+      procedimento:procAtual,
+      procedimentoLivre:document.getElementById('h-proc-livre').value,
+      fotos,
+    };
+  } else {
+    const fotos = Array.from({length:nl},(_,i)=>fotosData['laparo'+i]||'');
+    return {
+      tipo:'laparo', medicoNome:medico.nome, medicoCRM:medico.crm, medicoEspec:medico.espec,
+      nome:document.getElementById('l-nome').value.trim(),
+      idade:document.getElementById('l-idade').value,
+      data:document.getElementById('l-data').value,
+      medicacao:document.getElementById('l-med').value,
+      indicacao:document.getElementById('l-ind').value,
+      procedimentoCirurgico:document.getElementById('l-proc').value,
+      descricaoCirurgica:document.getElementById('l-desc').value,
+      fotos,
+    };
+  }
+}
+
+async function gerarPDF(retBlob=false) {
+  document.getElementById('btn-pdf').disabled=true;
+  setStatus('loading','⏳ Gerando PDF... aguarde.');
+  try {
+    const res = await fetch('/gerar-pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(getPayload())});
+    if (!res.ok){const e=await res.json().catch(()=>({error:'Erro'}));throw new Error(e.error);}
+    const blob = await res.blob();
+    if (retBlob) return blob;
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const nome=(getPayload().nome||'Laudo').replace(/\s+/g,'_');
+    a.href=url;a.download=nome+'.pdf';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    setStatus('ok','✅ PDF baixado com sucesso!');
+  } catch(e){setStatus('err','❌ '+e.message);}
+  document.getElementById('btn-pdf').disabled=false;
+}
+
+async function enviarEmail() {
+  const email = document.getElementById('email-pac').value.trim();
+  if (!email){alert('Informe o email da paciente.');return;}
+  document.getElementById('btn-email').disabled=true;
+  setStatus('loading','⏳ Gerando PDF e preparando envio...');
+  try {
+    const blob = await gerarPDF(true);
+    setStatus('ok',`✅ PDF gerado! Para enviar por email, baixe o PDF e encaminhe para ${email}.`);
+  } catch(e){setStatus('err','❌ '+e.message);}
+  document.getElementById('btn-email').disabled=false;
+}
+
+// ── UTILS ──
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(id){document.getElementById(id).classList.add('hidden');}
+</script>
+</body>
+</html>

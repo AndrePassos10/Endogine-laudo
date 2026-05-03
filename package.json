@@ -1,0 +1,9 @@
+{
+  "name": "endogine-laudo",
+  "version": "3.0.0",
+  "description": "ENDOGINE - Gerador de Laudos Médicos",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "playwright": "^1.40.0" },
+  "engines": { "node": ">=18.0.0" }
+}
